@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CareBot — Mental Wellness AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+[data-theme="dark"] {
+  --bg:#0c0f18;--surface:rgba(19,23,34,0.6);--surface-solid:#131722;--surface2:#1a1f30;
+  --border:rgba(255,255,255,0.07);--border-mid:rgba(255,255,255,0.11);
+  --text:#e4eaf5;--text-muted:#6e7a92;--text-sub:#3e4557;
+  --bubble-bot:rgba(26,31,48,0.95);--bubble-bot-border:rgba(255,255,255,0.09);
+  --input-bg:rgba(26,31,48,0.9);--topbar-bg:rgba(19,23,34,0.85);
+  --hero-from:rgba(45,100,65,0.18);--hero-to:rgba(201,168,76,0.07);
+  --chip-bg:rgba(255,255,255,0.04);
+  --dis-bg:rgba(192,96,90,0.08);--dis-border:rgba(192,96,90,0.3);--dis-text:#9a6060;
+  --crisis-bg:rgba(192,96,90,0.08);--crisis-border:rgba(192,96,90,0.22);
+  --shadow:0 20px 60px rgba(0,0,0,0.5);--glow:0 0 40px rgba(45,100,65,0.12);
+  --scrollbar:rgba(74,122,82,0.2);--modal-bg:#13172e;
+  --tip-bg:rgba(201,168,76,0.08);--tip-border:rgba(201,168,76,0.25);--tip-text:#c9a84c;
+}
+[data-theme="light"] {
+  --bg:#f0ebe0;--surface:rgba(255,255,255,0.75);--surface-solid:#ffffff;--surface2:#faf8f4;
+  --border:rgba(0,0,0,0.06);--border-mid:rgba(0,0,0,0.09);
+  --text:#1a1a1a;--text-muted:#7a7a7a;--text-sub:#bbb;
+  --bubble-bot:rgba(255,255,255,0.95);--bubble-bot-border:rgba(0,0,0,0.07);
+  --input-bg:rgba(255,255,255,0.95);--topbar-bg:rgba(245,240,232,0.85);
+  --hero-from:rgba(143,174,148,0.2);--hero-to:rgba(201,168,76,0.09);
+  --chip-bg:rgba(255,255,255,0.7);
+  --dis-bg:rgba(192,96,90,0.05);--dis-border:rgba(192,96,90,0.25);--dis-text:#9a5a56;
+  --crisis-bg:rgba(192,96,90,0.05);--crisis-border:rgba(192,96,90,0.18);
+  --shadow:0 12px 48px rgba(0,0,0,0.1);--glow:0 0 40px rgba(143,174,148,0.15);
+  --scrollbar:rgba(74,122,82,0.18);--modal-bg:#ffffff;
+  --tip-bg:rgba(201,168,76,0.08);--tip-border:rgba(201,168,76,0.3);--tip-text:#a07820;
+}
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;transition:background .45s,color .35s;}
+button{font-family:'Outfit',sans-serif;}
+
+#bgCanvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.55;}
+
+.app{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;max-width:860px;margin:0 auto;}
+
+/* ── PRIVACY SPLASH ── */
+#privacySplash{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:var(--bg);transition:opacity .5s;}
+#privacySplash.hide{opacity:0;pointer-events:none;}
+.splash-card{background:var(--surface2);border:1px solid var(--border-mid);border-radius:28px;padding:40px 38px 34px;max-width:450px;width:92%;box-shadow:var(--shadow);text-align:center;animation:splashIn .6s cubic-bezier(.16,1,.3,1) both;}
+@keyframes splashIn{from{opacity:0;transform:scale(.92) translateY(20px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.splash-icon{font-size:44px;margin-bottom:16px;display:block;animation:floatIcon 3s ease-in-out infinite;}
+@keyframes floatIcon{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+.splash-card h2{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;color:var(--text);margin-bottom:10px;}
+.splash-card h2 span{color:#4a7a52;font-style:italic;}
+.splash-card>p{font-size:13px;color:var(--text-muted);line-height:1.7;margin-bottom:20px;font-weight:300;}
+.privacy-list{list-style:none;text-align:left;margin-bottom:24px;display:flex;flex-direction:column;gap:9px;}
+.privacy-list li{display:flex;align-items:flex-start;gap:10px;font-size:12.5px;color:var(--text-muted);line-height:1.5;}
+.pi{width:22px;height:22px;flex-shrink:0;background:rgba(74,122,82,0.15);border:1px solid rgba(74,122,82,0.25);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;margin-top:1px;}
+.splash-lang{margin-bottom:20px;}
+.splash-lang label{font-size:12px;color:var(--text-muted);display:block;margin-bottom:7px;text-align:left;}
+.lang-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.lang-opt{background:transparent;border:1px solid var(--border-mid);border-radius:9px;padding:7px 6px;font-size:12px;cursor:pointer;color:var(--text-muted);transition:all .18s;font-family:'Outfit',sans-serif;}
+.lang-opt:hover,.lang-opt.sel{border-color:#4a7a52;color:#4a7a52;background:rgba(74,122,82,0.09);}
+.splash-agree{width:100%;padding:13px 24px;background:linear-gradient(135deg,#3d7a52,#6ba374);border:none;border-radius:14px;color:#fff;font-size:15px;font-weight:600;cursor:pointer;letter-spacing:.3px;box-shadow:0 6px 22px rgba(61,122,82,.35);transition:all .2s;}
+.splash-agree:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(61,122,82,.45);}
+.splash-note{font-size:10.5px;color:var(--text-sub);margin-top:12px;line-height:1.5;}
+
+/* ── BACK BUTTON ── */
+.back-btn{
+  display:flex;align-items:center;gap:7px;
+  background:transparent;
+  border:1px solid var(--border-mid);
+  border-radius:10px;
+  padding:6px 13px;
+  font-size:12.5px;font-weight:500;
+  color:var(--text-muted);
+  cursor:pointer;
+  transition:all .2s ease;
+  font-family:'Outfit',sans-serif;
+}
+.back-btn:hover{
+  border-color:rgba(74,122,82,.45);
+  color:#4a7a52;
+  background:rgba(74,122,82,.07);
+  transform:translateX(-2px);
+}
+.back-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;flex-shrink:0;transition:transform .2s;}
+.back-btn:hover svg{transform:translateX(-2px);}
+
+
+
+/* ── DAILY TIP BANNER ── */
+#tipBanner{
+  margin:0 28px 12px;padding:12px 18px;
+  background:var(--tip-bg);border:1px solid var(--tip-border);
+  border-radius:14px;display:flex;align-items:center;gap:12px;
+  animation:fadeUp .9s .1s both;transition:background .3s,border-color .3s;
+}
+.tip-icon{font-size:20px;flex-shrink:0;}
+.tip-text{flex:1;}
+.tip-label{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--tip-text);font-weight:600;margin-bottom:3px;}
+.tip-content{font-size:13px;color:var(--text-muted);line-height:1.5;font-weight:300;}
+.tip-close{background:transparent;border:none;color:var(--text-sub);font-size:18px;cursor:pointer;padding:0 4px;line-height:1;transition:color .2s;}
+.tip-close:hover{color:var(--text-muted);}
+
+/* ── HEADER ── */
+header{padding:24px 36px 18px;display:flex;align-items:center;justify-content:space-between;animation:slideDown .75s cubic-bezier(.16,1,.3,1) both;}
+@keyframes slideDown{from{opacity:0;transform:translateY(-18px);}to{opacity:1;transform:translateY(0);}}
+.brand{display:flex;align-items:center;gap:13px;}
+.brand-icon{width:44px;height:44px;flex-shrink:0;}
+.brand-icon svg{width:100%;height:100%;}
+.brand-name{font-family:'Cormorant Garamond',serif;font-size:25px;font-weight:600;letter-spacing:-.4px;line-height:1;color:var(--text);transition:color .3s;}
+.brand-name em{color:#4a7a52;font-style:italic;}
+.brand-tag{font-size:10px;font-weight:400;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);margin-top:3px;}
+.hdr-right{display:flex;align-items:center;gap:8px;}
+.status-pill{display:flex;align-items:center;gap:7px;background:rgba(74,122,82,.12);border:1px solid rgba(74,122,82,.22);padding:5px 12px;border-radius:100px;font-size:11px;font-weight:500;color:#4a7a52;}
+.pulse{width:7px;height:7px;background:#4a7a52;border-radius:50%;animation:blink 2.5s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.3;transform:scale(.8);}}
+.priv-badge{display:flex;align-items:center;gap:5px;background:rgba(88,130,200,.1);border:1px solid rgba(88,130,200,.2);padding:5px 11px;border-radius:100px;font-size:11px;font-weight:500;color:#7aa0d4;}
+
+/* Lang switcher in header */
+.lang-switcher{position:relative;}
+.lang-btn{background:var(--surface2);border:1px solid var(--border-mid);border-radius:10px;padding:5px 11px;font-size:12px;color:var(--text-muted);cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:5px;}
+.lang-btn:hover{border-color:rgba(74,122,82,.4);color:#4a7a52;}
+.lang-dropdown{position:absolute;top:calc(100% + 6px);right:0;background:var(--surface2);border:1px solid var(--border-mid);border-radius:12px;padding:6px;min-width:140px;box-shadow:var(--shadow);z-index:100;display:none;}
+.lang-dropdown.open{display:block;animation:fadeUp .25s ease both;}
+.lang-item{padding:7px 12px;border-radius:8px;font-size:12.5px;color:var(--text-muted);cursor:pointer;transition:all .15s;white-space:nowrap;}
+.lang-item:hover{background:rgba(74,122,82,.1);color:#4a7a52;}
+.lang-item.active{color:#4a7a52;font-weight:600;}
+
+.theme-btn{width:40px;height:40px;border-radius:11px;border:1px solid var(--border-mid);background:var(--surface2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;position:relative;overflow:hidden;}
+.theme-btn:hover{transform:scale(1.07);}
+.ti{position:absolute;width:20px;height:20px;transition:opacity .35s,transform .4s cubic-bezier(.34,1.56,.64,1);}
+[data-theme="dark"] .ti-dark{opacity:1;transform:rotate(0deg) scale(1);}
+[data-theme="dark"] .ti-light{opacity:0;transform:rotate(-90deg) scale(.5);}
+[data-theme="light"] .ti-dark{opacity:0;transform:rotate(90deg) scale(.5);}
+[data-theme="light"] .ti-light{opacity:1;transform:rotate(0deg) scale(1);}
+
+/* ── HERO ── */
+.hero{padding:4px 36px 16px;animation:fadeUp .9s .12s both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+.hero-card{background:linear-gradient(135deg,var(--hero-from),var(--hero-to));border:1px solid rgba(74,122,82,.16);border-radius:20px;padding:22px 26px;display:flex;align-items:center;gap:18px;position:relative;overflow:hidden;transition:background .45s;}
+.hero-card::after{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;background:radial-gradient(circle,rgba(74,122,82,.12) 0%,transparent 70%);pointer-events:none;}
+.hero-icon{flex-shrink:0;width:56px;height:56px;background:linear-gradient(135deg,#3d7a52,#6ba374);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 6px 20px rgba(61,122,82,.3);}
+.hero-text h2{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;color:var(--text);margin-bottom:4px;}
+.hero-text p{font-size:12.5px;font-weight:300;color:var(--text-muted);line-height:1.6;}
+.hero-stats{margin-left:auto;flex-shrink:0;display:flex;flex-direction:column;gap:9px;text-align:right;}
+.sn{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:#4a7a52;line-height:1;}
+.sl{font-size:9px;color:var(--text-sub);letter-spacing:1px;text-transform:uppercase;margin-top:2px;}
+
+/* ── CHIPS ── */
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 36px 12px;animation:fadeUp .9s .2s both;}
+.chip{display:flex;align-items:center;gap:5px;background:var(--chip-bg);border:1px solid var(--border);border-radius:100px;padding:4px 11px;font-size:11px;color:var(--text-muted);backdrop-filter:blur(10px);transition:background .3s,border-color .3s;}
+.cd{width:6px;height:6px;border-radius:50%;}
+
+/* ── DISCLAIMER ── */
+.disclaimer{margin:0 36px 12px;padding:8px 14px;background:var(--dis-bg);border-left:3px solid var(--dis-border);border-radius:0 8px 8px 0;font-size:11.5px;color:var(--dis-text);line-height:1.5;transition:background .3s,color .3s;animation:fadeUp .9s .26s both;}
+
+/* ── CHAT WRAP ── */
+.chat-wrap{flex:1;margin:0 28px;background:var(--surface);border:1px solid var(--border-mid);border-radius:24px;box-shadow:var(--shadow),var(--glow);display:flex;flex-direction:column;overflow:hidden;min-height:380px;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);transition:background .45s,border-color .45s,box-shadow .45s;animation:fadeUp .9s .32s both;}
+
+.ctopbar{padding:12px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;background:var(--topbar-bg);backdrop-filter:blur(16px);}
+.ctop-av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#3d7a52,#8fae94);display:flex;align-items:center;justify-content:center;font-size:15px;}
+.ctop-info strong{font-size:13px;font-weight:600;color:var(--text);display:block;}
+.ctop-info span{font-size:11px;color:#4a7a52;}
+.wdots{margin-left:auto;display:flex;gap:5px;}
+.wdots span{width:10px;height:10px;border-radius:50%;}
+.wr{background:#ff5f57;}.wy{background:#febc2e;}.wg{background:#28c840;}
+
+/* Tabs */
+.chat-tabs{display:flex;border-bottom:1px solid var(--border);background:var(--topbar-bg);}
+.tab-btn{flex:1;padding:9px 12px;background:transparent;border:none;font-size:12px;font-weight:500;color:var(--text-muted);cursor:pointer;transition:all .2s;border-bottom:2px solid transparent;font-family:'Outfit',sans-serif;}
+.tab-btn.active{color:#4a7a52;border-bottom-color:#4a7a52;background:rgba(74,122,82,.05);}
+.tab-btn:hover:not(.active){color:var(--text);background:rgba(255,255,255,.03);}
+
+.tab-panel{display:none;flex:1;flex-direction:column;}
+.tab-panel.active{display:flex;}
+
+/* Session bar */
+.session-bar{padding:6px 20px;background:rgba(74,122,82,.06);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text-muted);}
+.sdot{width:6px;height:6px;background:#4a7a52;border-radius:50%;flex-shrink:0;box-shadow:0 0 6px rgba(74,122,82,.5);}
+.sid{margin-left:auto;font-size:10px;color:var(--text-sub);font-weight:300;letter-spacing:.5px;}
+
+/* Messages */
+#chat{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:15px;scroll-behavior:smooth;}
+#chat::-webkit-scrollbar{width:3px;}
+#chat::-webkit-scrollbar-track{background:transparent;}
+#chat::-webkit-scrollbar-thumb{background:var(--scrollbar);border-radius:3px;}
+
+.msg{display:flex;gap:9px;animation:msgIn .38s cubic-bezier(.16,1,.3,1) both;}
+.msg.user{flex-direction:row-reverse;}
+@keyframes msgIn{from{opacity:0;transform:translateY(12px) scale(.97);}to{opacity:1;transform:translateY(0) scale(1);}}
+
+.av{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;align-self:flex-end;}
+.av-bot{background:linear-gradient(135deg,#3d7a52,#8fae94);box-shadow:0 3px 10px rgba(61,122,82,.25);}
+.av-user{background:linear-gradient(135deg,#4a6fa5,#6b8cba);box-shadow:0 3px 10px rgba(74,111,165,.22);}
+
+.bwrap{max-width:74%;display:flex;flex-direction:column;}
+.msg.user .bwrap{align-items:flex-end;}
+.bubble{padding:11px 15px;border-radius:18px;font-size:14px;line-height:1.65;transition:background .35s,color .35s;}
+.msg.bot .bubble{background:var(--bubble-bot);border:1px solid var(--bubble-bot-border);border-bottom-left-radius:4px;color:var(--text);box-shadow:0 2px 12px rgba(0,0,0,.08);}
+.msg.user .bubble{background:linear-gradient(135deg,#3d7a52,#5fa070);border-bottom-right-radius:4px;color:#fff;box-shadow:0 4px 16px rgba(61,122,82,.28);}
+.msg-time{font-size:10px;color:var(--text-sub);margin-top:4px;}
+
+.qrs{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;}
+.qr{background:transparent;border:1px solid rgba(74,122,82,.35);color:#4a7a52;padding:5px 12px;border-radius:100px;font-size:12px;font-weight:500;cursor:pointer;transition:all .18s;}
+.qr:hover{background:#4a7a52;color:#fff;border-color:#4a7a52;transform:translateY(-1px);}
+.qr:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+
+.crisis-card{margin-top:10px;background:var(--crisis-bg);border:1px solid var(--crisis-border);border-radius:14px;padding:12px 15px;font-size:12.5px;color:var(--text-muted);line-height:1.7;}
+.crisis-title{font-weight:600;color:#c0605a;font-size:13px;margin-bottom:7px;display:flex;align-items:center;gap:5px;}
+.crisis-card a{color:#4a7a52;font-weight:500;text-decoration:none;border-bottom:1px solid rgba(74,122,82,.3);}
+
+.typing-row{display:flex;gap:9px;align-items:flex-end;}
+.typing-bub{background:var(--bubble-bot);border:1px solid var(--bubble-bot-border);border-radius:18px;border-bottom-left-radius:4px;padding:12px 17px;display:flex;gap:5px;align-items:center;}
+.td{width:7px;height:7px;background:var(--text-sub);border-radius:50%;animation:tdB 1.3s infinite ease-in-out;}
+.td:nth-child(2){animation-delay:.18s;}.td:nth-child(3){animation-delay:.36s;}
+@keyframes tdB{0%,80%,100%{transform:translateY(0);opacity:.35;}40%{transform:translateY(-7px);opacity:1;}}
+
+/* ── MOOD CHART PANEL ── */
+#moodPanel{padding:20px;overflow-y:auto;}
+.mood-panel-title{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;color:var(--text);margin-bottom:4px;}
+.mood-panel-sub{font-size:12px;color:var(--text-muted);margin-bottom:20px;font-weight:300;}
+.chart-container{position:relative;height:220px;margin-bottom:20px;}
+.mood-history{display:flex;flex-direction:column;gap:8px;}
+.mood-history-item{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--chip-bg);border:1px solid var(--border);border-radius:10px;font-size:12.5px;color:var(--text-muted);}
+.mhi-emoji{font-size:18px;}
+.mhi-time{margin-left:auto;font-size:10px;color:var(--text-sub);}
+.no-moods{text-align:center;padding:40px 20px;color:var(--text-sub);font-size:13px;}
+.no-moods span{font-size:36px;display:block;margin-bottom:10px;}
+
+/* ── MOOD BAR ── */
+.mood-bar{padding:10px 20px;border-top:1px solid var(--border);display:flex;align-items:center;gap:7px;background:var(--topbar-bg);flex-wrap:wrap;}
+.mood-label{font-size:11px;color:var(--text-muted);font-weight:400;margin-right:4px;white-space:nowrap;}
+.mood-btn{background:transparent;border:1px solid var(--border-mid);border-radius:8px;padding:4px 9px;font-size:13px;cursor:pointer;transition:all .18s;color:var(--text-muted);}
+.mood-btn:hover{border-color:rgba(74,122,82,.4);background:rgba(74,122,82,.08);transform:scale(1.1);}
+.mood-btn.selected{border-color:#4a7a52;background:rgba(74,122,82,.12);color:#4a7a52;}
+
+/* ── INPUT ── */
+.input-section{padding:12px 20px 14px;border-top:1px solid var(--border);background:var(--topbar-bg);backdrop-filter:blur(16px);}
+.input-row{display:flex;align-items:flex-end;gap:8px;background:var(--input-bg);border:1.5px solid var(--border-mid);border-radius:16px;padding:9px 9px 9px 16px;transition:border-color .25s,box-shadow .25s;}
+.input-row:focus-within{border-color:rgba(74,122,82,.5);box-shadow:0 0 0 4px rgba(74,122,82,.07);}
+#userInput{flex:1;background:transparent;border:none;outline:none;font-family:'Outfit',sans-serif;font-size:14px;font-weight:300;color:var(--text);resize:none;max-height:110px;line-height:1.6;}
+#userInput::placeholder{color:var(--text-muted);}
+.input-btns{display:flex;gap:6px;align-items:flex-end;}
+.clear-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--border-mid);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;color:var(--text-muted);}
+.clear-btn:hover{border-color:rgba(192,96,90,.4);color:#c0605a;background:rgba(192,96,90,.06);}
+.clear-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;}
+#sendBtn{width:38px;height:38px;background:linear-gradient(135deg,#3d7a52,#6ba374);border:none;border-radius:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;box-shadow:0 4px 14px rgba(61,122,82,.3);}
+#sendBtn:hover{transform:scale(1.06) translateY(-1px);box-shadow:0 6px 20px rgba(61,122,82,.4);}
+#sendBtn:disabled{opacity:.3;cursor:not-allowed;transform:none;box-shadow:none;}
+#sendBtn svg{fill:white;width:16px;height:16px;}
+.char-count{font-size:10px;color:var(--text-sub);text-align:right;margin-top:4px;transition:color .2s;}
+.char-count.warn{color:#c9a84c;}.char-count.danger{color:#c0605a;}
+.input-hint{text-align:center;font-size:10.5px;color:var(--text-sub);margin-top:7px;letter-spacing:.3px;}
+
+/* ── FOOTER ── */
+footer{padding:12px 36px 18px;display:flex;align-items:center;justify-content:space-between;animation:fadeUp .9s .5s both;}
+.foot-l{font-size:11px;color:var(--text-sub);font-weight:300;}
+.foot-l strong{color:#4a7a52;font-weight:500;}
+.badges{display:flex;gap:6px;}
+.badge{padding:3px 9px;border:1px solid var(--border);border-radius:100px;font-size:10px;color:var(--text-sub);letter-spacing:.5px;}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(60px);background:var(--surface2);border:1px solid var(--border-mid);border-radius:12px;padding:9px 18px;font-size:13px;color:var(--text);box-shadow:var(--shadow);z-index:999;transition:transform .35s cubic-bezier(.16,1,.3,1),opacity .35s;opacity:0;pointer-events:none;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+
+/* === RESPONSIVE DESIGN FIXES === */
+
+/* Tablet (768px and below) */
+@media(max-width:768px){
+  .app{max-width:100%;}
+  header{padding:16px 20px 12px;}
+  .hero{padding:4px 20px 12px;}
+  .chips{padding:0 20px 10px;}
+  .disclaimer{margin:0 20px 10px;}
+  #tipBanner{margin:0 20px 10px;}
+  footer{padding:10px 20px 14px;}
+  .chat-wrap{margin:0 12px;border-radius:20px;}
+  .hero-stats{display:none;}
+  .brand-name{font-size:22px;}
+  .hero-text h2{font-size:17px;}
+  .hero-card{padding:18px 20px;gap:14px;}
+  .hero-icon{width:48px;height:48px;font-size:20px;}
+  .splash-card{padding:32px 24px 28px;}
+  .lang-grid{grid-template-columns:repeat(2,1fr);}
+}
+
+/* Mobile (480px and below) */
+@media(max-width:480px){
+  body{font-size:14px;}
+  header{padding:12px 14px 10px;flex-wrap:wrap;gap:8px;}
+  .brand{flex:1;min-width:0;}
+  .brand-icon{width:36px;height:36px;}
+  .brand-name{font-size:20px;}
+  .brand-tag{font-size:9px;letter-spacing:1.5px;}
+  .hdr-right{gap:6px;flex-wrap:wrap;justify-content:flex-end;}
+  .status-pill,.priv-badge{display:none;}
+  .back-btn{padding:5px 10px;font-size:11px;}
+  .theme-btn{width:34px;height:34px;}
+
+  .hero{padding:4px 12px 10px;}
+  .hero-card{padding:14px 16px;gap:12px;border-radius:16px;}
+  .hero-icon{width:44px;height:44px;font-size:18px;border-radius:12px;}
+  .hero-text h2{font-size:15px;}
+  .hero-text p{font-size:11px;line-height:1.5;}
+
+  .chips{padding:0 12px 8px;gap:5px;}
+  .chip{padding:3px 9px;font-size:10px;}
+
+  .disclaimer{margin:0 12px 10px;padding:7px 12px;font-size:11px;}
+  #tipBanner{margin:0 12px 10px;padding:10px 14px;}
+  .tip-content{font-size:12px;}
+
+  .chat-wrap{margin:0 8px;border-radius:16px;min-height:300px;}
+  .ctopbar{padding:10px 14px;}
+  .chat-tabs{position:sticky;top:0;z-index:10;}
+  .tab-btn{padding:10px 8px;font-size:11px;}
+
+  #chat{padding:14px;gap:12px;}
+  .bubble{padding:9px 12px;font-size:13px;border-radius:14px;}
+  .av{width:28px;height:28px;font-size:12px;}
+  .bwrap{max-width:85%;}
+  .msg-time{font-size:9px;}
+
+  .mood-bar{padding:8px 14px;gap:5px;}
+  .mood-btn{padding:3px 7px;font-size:12px;}
+  .mood-label{font-size:10px;margin-right:2px;}
+
+  .input-section{padding:10px 14px 12px;}
+  .input-row{padding:7px 7px 7px 12px;border-radius:14px;}
+  #userInput{font-size:13px;}
+  #sendBtn{width:34px;height:34px;border-radius:10px;}
+  .clear-btn{width:32px;height:32px;}
+  .char-count{font-size:9px;}
+  .input-hint{font-size:9.5px;}
+
+  .session-bar{padding:5px 14px;font-size:10px;}
+  .sid{display:none;}
+
+  .qr{padding:4px 10px;font-size:11px;}
+  .crisis-card{padding:10px 12px;font-size:11.5px;}
+
+  footer{padding:10px 14px 12px;flex-direction:column;gap:8px;text-align:center;}
+  .foot-l{font-size:10px;}
+  .badges{justify-content:center;}
+
+  .splash-card{padding:28px 20px 24px;border-radius:24px;}
+  .splash-card h2{font-size:22px;}
+  .splash-card>p{font-size:12px;}
+  .privacy-list li{font-size:11.5px;}
+  .lang-grid{grid-template-columns:repeat(2,1fr);gap:5px;}
+  .lang-opt{padding:6px 5px;font-size:11px;}
+  .splash-agree{padding:12px 20px;font-size:14px;}
+
+  #moodPanel{padding:14px;}
+  .chart-container{height:180px;}
+  .mood-history-item{padding:6px 10px;font-size:11.5px;}
+  .mhi-emoji{font-size:16px;}
+}
+
+/* Small mobile (360px and below) */
+@media(max-width:360px){
+  .brand-name{font-size:18px;}
+  .hero-text h2{font-size:14px;}
+  .hero-text p{font-size:10.5px;}
+  .chip{font-size:9.5px;padding:2px 8px;}
+  .mood-btn{font-size:11px;padding:2px 6px;}
+  .bubble{font-size:12px;padding:8px 10px;}
+  .bwrap{max-width:88%;}
+  .lang-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<canvas id="bgCanvas"></canvas>
+
+<!-- PRIVACY SPLASH -->
+<div id="privacySplash">
+  <div class="splash-card">
+    <span class="splash-icon">🌿</span>
+    <h2>Welcome to <span>CareBot</span></h2>
+    <p>Your private AI mental wellness companion. Choose your language and read our privacy commitment below.</p>
+
+    <div class="splash-lang">
+      <label>🌍 Choose your language / Choisissez votre langue</label>
+      <div class="lang-grid" id="langGrid">
+        <button class="lang-opt sel" onclick="setLang('en',this)">🇬🇧 English</button>
+        <button class="lang-opt" onclick="setLang('fr',this)">🇫🇷 Français</button>
+        <button class="lang-opt" onclick="setLang('es',this)">🇪🇸 Español</button>
+        <button class="lang-opt" onclick="setLang('ar',this)">🇸🇦 العربية</button>
+        <button class="lang-opt" onclick="setLang('pt',this)">🇧🇷 Português</button>
+        <button class="lang-opt" onclick="setLang('hi',this)">🇮🇳 हिंदी</button>
+        <button class="lang-opt" onclick="setLang('sw',this)">🇰🇪 Kiswahili</button>
+        <button class="lang-opt" onclick="setLang('zh',this)">🇨🇳 中文</button>
+        <button class="lang-opt" onclick="setLang('de',this)">🇩🇪 Deutsch</button>
+      </div>
+    </div>
+
+    <ul class="privacy-list">
+      <li><span class="pi">🔒</span><span><strong style="color:var(--text)">Zero Data Storage</strong> — Conversations never saved to any server or database.</span></li>
+      <li><span class="pi">👁️</span><span><strong style="color:var(--text)">No User Tracking</strong> — No accounts, no cookies, no cross-session tracking.</span></li>
+      <li><span class="pi">🔐</span><span><strong style="color:var(--text)">Session-Only Memory</strong> — Closing this tab erases everything permanently.</span></li>
+      <li><span class="pi">🚫</span><span><strong style="color:var(--text)">No Sharing Between Users</strong> — Every visitor gets a fully isolated session.</span></li>
+    </ul>
+
+    <button class="splash-agree" onclick="startSession()">I Understand — Start My Private Session</button>
+    <p class="splash-note">CareBot is an AI tool and not a substitute for professional mental health care.</p>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="24" cy="24" r="23" fill="rgba(74,122,82,0.1)" stroke="rgba(74,122,82,0.35)" stroke-width="1.5"/>
+          <path d="M24 36C24 36 12 28 12 20C12 15.6 15.6 12 20 12C21.8 12 23.4 12.7 24 13.6C24.6 12.7 26.2 12 28 12C32.4 12 36 15.6 36 20C36 28 24 36 24 36Z" fill="rgba(74,122,82,0.22)" stroke="rgba(74,122,82,0.7)" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M24 34C22 30 17 26 16 22" stroke="rgba(74,122,82,0.45)" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">Care<em>Bot</em></div>
+        <div class="brand-tag" id="brandTag">Mental Wellness AI</div>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <button class="back-btn" onclick="goBack()" title="Back to start screen">
+        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Start Over
+      </button>
+      <div class="priv-badge">🔒 Private</div>
+      <div class="status-pill"><div class="pulse"></div><span id="statusText">Available 24/7</span></div>
+      <div class="lang-switcher">
+        <button class="lang-btn" onclick="toggleLangDD()" id="langBtnLabel">🇬🇧 EN ▾</button>
+        <div class="lang-dropdown" id="langDD">
+          <div class="lang-item active" onclick="setLangHdr('en','🇬🇧 EN')">🇬🇧 English</div>
+          <div class="lang-item" onclick="setLangHdr('fr','🇫🇷 FR')">🇫🇷 Français</div>
+          <div class="lang-item" onclick="setLangHdr('es','🇪🇸 ES')">🇪🇸 Español</div>
+          <div class="lang-item" onclick="setLangHdr('ar','🇸🇦 AR')">🇸🇦 العربية</div>
+          <div class="lang-item" onclick="setLangHdr('pt','🇧🇷 PT')">🇧🇷 Português</div>
+          <div class="lang-item" onclick="setLangHdr('hi','🇮🇳 HI')">🇮🇳 हिंदी</div>
+          <div class="lang-item" onclick="setLangHdr('sw','🇰🇪 SW')">🇰🇪 Kiswahili</div>
+          <div class="lang-item" onclick="setLangHdr('zh','🇨🇳 ZH')">🇨🇳 中文</div>
+          <div class="lang-item" onclick="setLangHdr('de','🇩🇪 DE')">🇩🇪 Deutsch</div>
+        </div>
+      </div>
+      <button class="theme-btn" onclick="toggleTheme()" aria-label="Toggle theme">
+        <svg class="ti ti-dark" viewBox="0 0 24 24" fill="none" stroke="#8aabff" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" fill="rgba(138,171,255,0.1)"/></svg>
+        <svg class="ti ti-light" viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- DAILY TIP -->
+  <div id="tipBanner">
+    <div class="tip-icon">💡</div>
+    <div class="tip-text">
+      <div class="tip-label" id="tipLabel">Daily Wellness Tip</div>
+      <div class="tip-content" id="tipContent">Loading tip…</div>
+    </div>
+    <button class="tip-close" onclick="document.getElementById('tipBanner').style.display='none'" title="Dismiss">×</button>
+  </div>
+
+  <div class="hero">
+    <div class="hero-card">
+      <div class="hero-icon">🌿</div>
+      <div class="hero-text">
+        <h2 id="heroTitle">Your Safe Space to Talk</h2>
+        <p id="heroSub">CareBot listens without judgment, offers evidence-based coping strategies, and guides you toward the right support — anytime you need it.</p>
+      </div>
+      <div class="hero-stats">
+        <div><div class="sn">24/7</div><div class="sl" id="slAvail">Available</div></div>
+        <div><div class="sn">100%</div><div class="sl" id="slPriv">Private</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chips">
+    <div class="chip"><div class="cd" style="background:#4a7a52"></div><span id="chip1">Anxiety Support</span></div>
+    <div class="chip"><div class="cd" style="background:#6b8cba"></div><span id="chip2">Stress Relief</span></div>
+    <div class="chip"><div class="cd" style="background:#c9a84c"></div><span id="chip3">Guided Breathing</span></div>
+    <div class="chip"><div class="cd" style="background:#c06070"></div><span id="chip4">Crisis Resources</span></div>
+    <div class="chip"><div class="cd" style="background:#7aa8b0"></div><span id="chip5">Mindfulness</span></div>
+    <div class="chip"><div class="cd" style="background:#9a7ab0"></div><span id="chip6">Sleep Support</span></div>
+  </div>
+
+  <div class="disclaimer" id="disclaimerText">
+    ⚠️ <strong>Important:</strong> CareBot provides emotional support only — not a substitute for professional mental health care. In an emergency, contact emergency services immediately.
+  </div>
+
+  <div class="chat-wrap">
+    <div class="ctopbar">
+      <div class="ctop-av">🌿</div>
+      <div class="ctop-info">
+        <strong>CareBot</strong>
+        <span id="ctopSub">Mental Wellness Companion · AI-Powered</span>
+      </div>
+      <div class="wdots"><span class="wr"></span><span class="wy"></span><span class="wg"></span></div>
+    </div>
+
+    <!-- TABS -->
+    <div class="chat-tabs">
+      <button class="tab-btn active" onclick="switchTab('chat',this)" id="tabChat">💬 Chat</button>
+      <button class="tab-btn" onclick="switchTab('mood',this)" id="tabMood">📊 Mood Tracker</button>
+    </div>
+
+    <!-- CHAT TAB -->
+    <div class="tab-panel active" id="panelChat">
+      <div class="session-bar">
+        <div class="sdot"></div>
+        <span id="sessionBarText">Encrypted · No data stored · Isolated session</span>
+        <span class="sid" id="sessionId"></span>
+      </div>
+      <div id="chat"></div>
+      <div class="mood-bar" id="moodBar">
+        <span class="mood-label" id="moodLabel">How are you feeling?</span>
+        <button class="mood-btn" onclick="selectMood(this,'😊','Happy',8)">😊</button>
+        <button class="mood-btn" onclick="selectMood(this,'😔','Sad',2)">😔</button>
+        <button class="mood-btn" onclick="selectMood(this,'😰','Anxious',3)">😰</button>
+        <button class="mood-btn" onclick="selectMood(this,'😤','Frustrated',4)">😤</button>
+        <button class="mood-btn" onclick="selectMood(this,'😴','Tired',3)">😴</button>
+        <button class="mood-btn" onclick="selectMood(this,'😶','Numb',2)">😶</button>
+        <button class="mood-btn" onclick="selectMood(this,'🤯','Overwhelmed',1)">🤯</button>
+      </div>
+      <div class="input-section">
+        <div class="input-row">
+          <textarea id="userInput" rows="1" placeholder="Share what's on your mind…" oninput="autoResize(this);updateChar()" onkeydown="handleKey(event)" maxlength="600"></textarea>
+          <div class="input-btns">
+            <button class="clear-btn" onclick="clearChat()" title="Clear conversation">
+              <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+            </button>
+            <button id="sendBtn" onclick="sendMessage()">
+              <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="char-count" id="charCount">0 / 600</div>
+        <p class="input-hint" id="inputHint">Enter to send · Shift+Enter for new line · 🔒 Private &amp; not stored</p>
+      </div>
+    </div>
+
+    <!-- MOOD TRACKER TAB -->
+    <div class="tab-panel" id="panelMood" style="overflow-y:auto;">
+      <div id="moodPanel" style="padding:20px;">
+        <div class="mood-panel-title">📊 Mood Tracker</div>
+        <div class="mood-panel-sub" id="moodPanelSub">Your emotional journey this session — select moods in the chat to track them here.</div>
+        <div class="chart-container"><canvas id="moodChart"></canvas></div>
+        <div class="mood-history" id="moodHistory"><div class="no-moods"><span>🌱</span>No moods logged yet.<br>Select how you feel in the chat tab to start tracking.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="foot-l">Built for <strong>Build the Future with AI</strong> Hackathon · Devpost 2026</div>
+    <div class="badges"><span class="badge">AI-POWERED</span><span class="badge">MULTILINGUAL</span><span class="badge">NO-LOG</span></div>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══ CANVAS ══ */
+const canvas=document.getElementById('bgCanvas'),ctx=canvas.getContext('2d');
+let orbs=[];
+function resizeCanvas(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}
+function mkOrbs(){
+  const dark=document.documentElement.getAttribute('data-theme')==='dark';
+  const pal=dark?['rgba(45,100,65,.12)','rgba(201,168,76,.07)','rgba(88,130,200,.09)','rgba(45,100,65,.07)','rgba(130,88,200,.06)']:['rgba(143,174,148,.18)','rgba(201,168,76,.10)','rgba(168,191,212,.14)','rgba(143,174,148,.10)','rgba(212,168,168,.09)'];
+  orbs=Array.from({length:6},(_,i)=>({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:130+Math.random()*170,vx:(Math.random()-.5)*.22,vy:(Math.random()-.5)*.22,color:pal[i%pal.length]}));
+}
+function animOrbs(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  orbs.forEach(o=>{
+    o.x+=o.vx;o.y+=o.vy;
+    if(o.x<-o.r)o.x=canvas.width+o.r;if(o.x>canvas.width+o.r)o.x=-o.r;
+    if(o.y<-o.r)o.y=canvas.height+o.r;if(o.y>canvas.height+o.r)o.y=-o.r;
+    const g=ctx.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r);g.addColorStop(0,o.color);g.addColorStop(1,'transparent');
+    ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+  });
+  requestAnimationFrame(animOrbs);
+}
+window.addEventListener('resize',resizeCanvas);resizeCanvas();mkOrbs();animOrbs();
+
+/* ══ THEME ══ */
+function toggleTheme(){
+  const next=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',next);
+  mkOrbs();localStorage.setItem('cb-theme',next);
+  showToast(next==='light'?'☀️ Light mode':'🌙 Dark mode');
+  if(moodChartInst)updateMoodChart();
+}
+(()=>{const s=localStorage.getItem('cb-theme');if(s)document.documentElement.setAttribute('data-theme',s);})();
+
+/* ══ LANGUAGE ══ */
+const LANGS={
+  en:{
+    brandTag:'Mental Wellness AI',statusText:'Available 24/7',heroTitle:'Your Safe Space to Talk',
+    heroSub:'CareBot listens without judgment, offers evidence-based coping strategies, and guides you toward the right support.',
+    slAvail:'Available',slPriv:'Private',chip1:'Anxiety Support',chip2:'Stress Relief',chip3:'Guided Breathing',chip4:'Crisis Resources',chip5:'Mindfulness',chip6:'Sleep Support',
+    disclaimerText:'⚠️ <strong>Important:</strong> CareBot provides emotional support only — not a substitute for professional mental health care.',
+    ctopSub:'Mental Wellness Companion · AI-Powered',moodLabel:'How are you feeling?',
+    inputHint:'Enter to send · Shift+Enter for new line · 🔒 Private & not stored',
+    moodPanelSub:'Your emotional journey this session.',tipLabel:'Daily Wellness Tip',
+    sessionBarText:'Encrypted · No data stored · Isolated session',
+    systemLang:'Respond in English.',flag:'🇬🇧',code:'EN'
+  },
+  fr:{
+    brandTag:'IA Bien-être Mental',statusText:'Disponible 24/7',heroTitle:'Votre espace sûr',
+    heroSub:'CareBot écoute sans jugement et propose des stratégies d\'adaptation basées sur des preuves.',
+    slAvail:'Disponible',slPriv:'Privé',chip1:'Anxiété',chip2:'Stress',chip3:'Respiration',chip4:'Crise',chip5:'Pleine conscience',chip6:'Sommeil',
+    disclaimerText:'⚠️ <strong>Important:</strong> CareBot fournit un soutien émotionnel uniquement — pas un substitut aux soins professionnels.',
+    ctopSub:'Compagnon Bien-être · IA',moodLabel:'Comment vous sentez-vous?',
+    inputHint:'Entrée pour envoyer · Maj+Entrée nouvelle ligne',
+    moodPanelSub:'Votre parcours émotionnel cette session.',tipLabel:'Conseil Bien-être du Jour',
+    sessionBarText:'Chiffré · Aucune donnée stockée · Session isolée',
+    systemLang:'Réponds en français.',flag:'🇫🇷',code:'FR'
+  },
+  es:{
+    brandTag:'IA de Bienestar Mental',statusText:'Disponible 24/7',heroTitle:'Tu espacio seguro',
+    heroSub:'CareBot escucha sin juzgar y ofrece estrategias de afrontamiento basadas en evidencia.',
+    slAvail:'Disponible',slPriv:'Privado',chip1:'Ansiedad',chip2:'Estrés',chip3:'Respiración',chip4:'Crisis',chip5:'Mindfulness',chip6:'Sueño',
+    disclaimerText:'⚠️ <strong>Importante:</strong> CareBot ofrece apoyo emocional únicamente — no reemplaza la atención profesional.',
+    ctopSub:'Compañero de Bienestar · IA',moodLabel:'¿Cómo te sientes?',
+    inputHint:'Enter para enviar · Shift+Enter nueva línea',
+    moodPanelSub:'Tu recorrido emocional esta sesión.',tipLabel:'Consejo de Bienestar del Día',
+    sessionBarText:'Cifrado · Sin datos guardados · Sesión aislada',
+    systemLang:'Responde en español.',flag:'🇪🇸',code:'ES'
+  },
+  ar:{
+    brandTag:'ذكاء اصطناعي للصحة النفسية',statusText:'متاح 24/7',heroTitle:'مساحتك الآمنة',
+    heroSub:'يستمع CareBot دون حكم ويقدم استراتيجيات التكيف المبنية على الأدلة.',
+    slAvail:'متاح',slPriv:'خاص',chip1:'دعم القلق',chip2:'تخفيف التوتر',chip3:'تمارين التنفس',chip4:'موارد الأزمات',chip5:'اليقظة الذهنية',chip6:'دعم النوم',
+    disclaimerText:'⚠️ <strong>مهم:</strong> يقدم CareBot الدعم العاطفي فقط — وليس بديلاً عن الرعاية الصحية النفسية المتخصصة.',
+    ctopSub:'رفيق الصحة النفسية · مدعوم بالذكاء الاصطناعي',moodLabel:'كيف تشعر؟',
+    inputHint:'Enter للإرسال · Shift+Enter لسطر جديد',
+    moodPanelSub:'رحلتك العاطفية في هذه الجلسة.',tipLabel:'نصيحة صحية يومية',
+    sessionBarText:'مشفر · لا يتم تخزين البيانات · جلسة معزولة',
+    systemLang:'أجب باللغة العربية.',flag:'🇸🇦',code:'AR'
+  },
+  pt:{
+    brandTag:'IA de Bem-estar Mental',statusText:'Disponível 24/7',heroTitle:'Seu espaço seguro',
+    heroSub:'O CareBot ouve sem julgamento e oferece estratégias baseadas em evidências.',
+    slAvail:'Disponível',slPriv:'Privado',chip1:'Ansiedade',chip2:'Estresse',chip3:'Respiração',chip4:'Crise',chip5:'Mindfulness',chip6:'Sono',
+    disclaimerText:'⚠️ <strong>Importante:</strong> CareBot fornece suporte emocional apenas — não substitui cuidados profissionais.',
+    ctopSub:'Companheiro de Bem-estar · IA',moodLabel:'Como você está se sentindo?',
+    inputHint:'Enter para enviar · Shift+Enter nova linha',
+    moodPanelSub:'Sua jornada emocional nesta sessão.',tipLabel:'Dica de Bem-estar do Dia',
+    sessionBarText:'Criptografado · Sem dados armazenados · Sessão isolada',
+    systemLang:'Responda em português.',flag:'🇧🇷',code:'PT'
+  },
+  hi:{
+    brandTag:'मानसिक स्वास्थ्य AI',statusText:'24/7 उपलब्ध',heroTitle:'आपकी सुरक्षित जगह',
+    heroSub:'CareBot बिना निर्णय के सुनता है और साक्ष्य-आधारित रणनीतियाँ प्रदान करता है।',
+    slAvail:'उपलब्ध',slPriv:'निजी',chip1:'चिंता सहायता',chip2:'तनाव राहत',chip3:'श्वास व्यायाम',chip4:'संकट संसाधन',chip5:'माइंडफुलनेस',chip6:'नींद सहायता',
+    disclaimerText:'⚠️ <strong>महत्वपूर्ण:</strong> CareBot केवल भावनात्मक समर्थन प्रदान करता है — पेशेवर देखभाल का विकल्प नहीं।',
+    ctopSub:'मानसिक स्वास्थ्य साथी · AI',moodLabel:'आप कैसा महसूस कर रहे हैं?',
+    inputHint:'भेजने के लिए Enter दबाएं',
+    moodPanelSub:'इस सत्र में आपकी भावनात्मक यात्रा।',tipLabel:'दैनिक स्वास्थ्य टिप',
+    sessionBarText:'एन्क्रिप्टेड · कोई डेटा संग्रहीत नहीं · अलग सत्र',
+    systemLang:'हिंदी में जवाब दें।',flag:'🇮🇳',code:'HI'
+  },
+  sw:{
+    brandTag:'AI ya Afya ya Akili',statusText:'Inapatikana 24/7',heroTitle:'Nafasi Yako Salama',
+    heroSub:'CareBot inakusikiliza bila hukumu na hutoa mikakati ya kukabiliana na hali.',
+    slAvail:'Inapatikana',slPriv:'Faragha',chip1:'Msaada wa Wasiwasi',chip2:'Kupunguza Msongo',chip3:'Mazoezi ya Kupumua',chip4:'Rasilimali za Dharura',chip5:'Utulivu wa Akili',chip6:'Msaada wa Usingizi',
+    disclaimerText:'⚠️ <strong>Muhimu:</strong> CareBot hutoa msaada wa kihisia tu — si mbadala wa huduma za afya ya akili.',
+    ctopSub:'Mwenzako wa Afya ya Akili · AI',moodLabel:'Unajisikiaje?',
+    inputHint:'Enter kutuma · Shift+Enter mstari mpya',
+    moodPanelSub:'Safari yako ya kihisia katika kipindi hiki.',tipLabel:'Kidokezo cha Afya cha Leo',
+    sessionBarText:'Imesimbwa · Hakuna data iliyohifadhiwa · Kipindi kilichotengwa',
+    systemLang:'Jibu kwa Kiswahili.',flag:'🇰🇪',code:'SW'
+  },
+  zh:{
+    brandTag:'心理健康AI',statusText:'全天候可用',heroTitle:'您的安全空间',
+    heroSub:'CareBot倾听您的心声，提供基于证据的应对策略，全天候为您提供支持。',
+    slAvail:'可用',slPriv:'私密',chip1:'焦虑支持',chip2:'减压',chip3:'呼吸练习',chip4:'危机资源',chip5:'正念',chip6:'睡眠支持',
+    disclaimerText:'⚠️ <strong>重要：</strong>CareBot仅提供情感支持 — 不能替代专业心理健康护理。',
+    ctopSub:'心理健康伴侣 · AI驱动',moodLabel:'您今天感觉如何？',
+    inputHint:'按Enter发送 · Shift+Enter换行',
+    moodPanelSub:'本次会话的情绪追踪。',tipLabel:'每日健康提示',
+    sessionBarText:'加密 · 不存储数据 · 独立会话',
+    systemLang:'用中文回复。',flag:'🇨🇳',code:'ZH'
+  },
+  de:{
+    brandTag:'KI für mentale Gesundheit',statusText:'Verfügbar 24/7',heroTitle:'Dein sicherer Raum',
+    heroSub:'CareBot hört ohne Urteil zu und bietet evidenzbasierte Bewältigungsstrategien.',
+    slAvail:'Verfügbar',slPriv:'Privat',chip1:'Angst-Unterstützung',chip2:'Stressabbau',chip3:'Atemübungen',chip4:'Krisenressourcen',chip5:'Achtsamkeit',chip6:'Schlafunterstützung',
+    disclaimerText:'⚠️ <strong>Wichtig:</strong> CareBot bietet nur emotionale Unterstützung — kein Ersatz für professionelle Versorgung.',
+    ctopSub:'Mentaler Begleiter · KI-gestützt',moodLabel:'Wie fühlst du dich?',
+    inputHint:'Enter zum Senden · Shift+Enter neue Zeile',
+    moodPanelSub:'Deine emotionale Reise in dieser Sitzung.',tipLabel:'Täglicher Wellness-Tipp',
+    sessionBarText:'Verschlüsselt · Keine Daten gespeichert · Isolierte Sitzung',
+    systemLang:'Antworte auf Deutsch.',flag:'🇩🇪',code:'DE'
+  }
+};
+
+let currentLang='en';
+
+function setLang(code,btn){
+  currentLang=code;
+  document.querySelectorAll('.lang-opt').forEach(b=>b.classList.remove('sel'));
+  if(btn)btn.classList.add('sel');
+}
+
+function applyLang(code){
+  currentLang=code;
+  const L=LANGS[code];
+  const ids=['brandTag','statusText','heroTitle','heroSub','slAvail','slPriv','chip1','chip2','chip3','chip4','chip5','chip6','ctopSub','moodLabel','inputHint','moodPanelSub','sessionBarText','tipLabel'];
+  ids.forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=L[id];});
+  document.getElementById('disclaimerText').innerHTML=L.disclaimerText;
+  document.getElementById('langBtnLabel').textContent=L.flag+' '+L.code+' ▾';
+  document.documentElement.setAttribute('lang',code);
+  if(code==='ar')document.body.style.direction='rtl';
+  else document.body.style.direction='ltr';
+  showToast(L.flag+' Language changed');
+}
+
+function setLangHdr(code,label){
+  applyLang(code);
+  document.getElementById('langDD').classList.remove('open');
+  document.querySelectorAll('.lang-item').forEach(el=>{el.classList.toggle('active',el.textContent.includes(LANGS[code].code)||el.onclick?.toString().includes("'"+code+"'"));});
+}
+
+function toggleLangDD(){
+  document.getElementById('langDD').classList.toggle('open');
+}
+document.addEventListener('click',e=>{if(!e.target.closest('.lang-switcher'))document.getElementById('langDD').classList.remove('open');});
+
+/* ══ DAILY WELLNESS TIPS ══ */
+const TIPS=[
+  "Take 3 deep breaths right now: inhale for 4 counts, hold for 4, exhale for 4. Your nervous system will thank you.",
+  "Drink a glass of water before your next task. Dehydration quietly worsens anxiety and mood.",
+  "The 5-4-3-2-1 grounding technique: name 5 things you see, 4 you can touch, 3 you hear, 2 you smell, 1 you taste.",
+  "Your feelings are valid. You don't need a reason to feel how you feel.",
+  "One small act of kindness today — even to yourself — can shift your entire mood.",
+  "Try box breathing: inhale 4s → hold 4s → exhale 4s → hold 4s. Repeat 4 times.",
+  "Step outside for 5 minutes. Natural light and fresh air genuinely improve mental wellbeing.",
+  "You are allowed to say no. Protecting your energy is not selfish — it's necessary.",
+  "Journaling for just 5 minutes can help process emotions and reduce mental clutter.",
+  "Rest is productive. Taking breaks makes you more effective, not less.",
+  "Progress, not perfection. Small steps forward still count.",
+  "Talk to yourself the way you'd talk to a good friend going through the same thing.",
+  "Unfollow accounts that make you feel worse about yourself. Your feed affects your mood.",
+  "Gratitude practice: name 3 things you're grateful for, however small.",
+  "Movement helps. Even a 10-minute walk can reduce anxiety and improve focus."
+];
+function loadDailyTip(){
+  const idx=Math.floor(Date.now()/86400000)%TIPS.length;
+  document.getElementById('tipContent').textContent=TIPS[idx];
+}
+loadDailyTip();
+
+/* ══ MOOD TRACKING ══ */
+const moodLog=[];
+let moodChartInst=null;
+
+function buildMoodChart(){
+  if(moodLog.length===0)return;
+  const ctx2=document.getElementById('moodChart').getContext('2d');
+  const isDark=document.documentElement.getAttribute('data-theme')==='dark';
+  const labels=moodLog.map(m=>m.time);
+  const data=moodLog.map(m=>m.score);
+  const gradient=ctx2.createLinearGradient(0,0,0,220);
+  gradient.addColorStop(0,'rgba(74,122,82,0.4)');
+  gradient.addColorStop(1,'rgba(74,122,82,0.02)');
+  if(moodChartInst)moodChartInst.destroy();
+  moodChartInst=new Chart(ctx2,{
+    type:'line',
+    data:{
+      labels,
+      datasets:[{
+        label:'Mood Score',data,
+        borderColor:'#4a7a52',backgroundColor:gradient,
+        borderWidth:2.5,pointBackgroundColor:'#4a7a52',
+        pointRadius:5,pointHoverRadius:7,tension:.4,fill:true
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>{const m=moodLog[ctx.dataIndex];return m.emoji+' '+m.name+' ('+m.score+'/10)';}},backgroundColor:isDark?'#1a1f30':'#fff',titleColor:isDark?'#e4eaf5':'#1a1a1a',bodyColor:isDark?'#6e7a92':'#666',borderColor:'rgba(74,122,82,.3)',borderWidth:1,padding:10,cornerRadius:10}},
+      scales:{
+        y:{min:0,max:10,ticks:{color:isDark?'#3e4557':'#bbb',font:{size:10},stepSize:2},grid:{color:isDark?'rgba(255,255,255,.04)':'rgba(0,0,0,.05)'},border:{display:false}},
+        x:{ticks:{color:isDark?'#3e4557':'#bbb',font:{size:10}},grid:{display:false},border:{display:false}}
+      }
+    }
+  });
+}
+
+function updateMoodHistory(){
+  const el=document.getElementById('moodHistory');
+  if(moodLog.length===0){el.innerHTML='<div class="no-moods"><span>🌱</span>No moods logged yet.<br>Select how you feel in the chat tab.</div>';return;}
+  el.innerHTML=moodLog.slice().reverse().map(m=>`<div class="mood-history-item"><span class="mhi-emoji">${m.emoji}</span><span>${m.name}</span><span style="font-size:11px;color:var(--text-sub);margin-left:8px;">Score: ${m.score}/10</span><span class="mhi-time">${m.time}</span></div>`).join('');
+}
+
+function updateMoodChart(){buildMoodChart();}
+
+function selectMood(btn,emoji,name,score){
+  document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  const time=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  moodLog.push({emoji,name,score,time});
+  updateMoodHistory();
+  buildMoodChart();
+  sendMessage('I am feeling '+emoji+' '+name+' right now');
+  setTimeout(()=>document.getElementById('moodBar').style.display='none',300);
+}
+
+/* ══ TABS ══ */
+function switchTab(tab,btn){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('panel'+tab.charAt(0).toUpperCase()+tab.slice(1)).classList.add('active');
+  if(tab==='mood'){updateMoodHistory();buildMoodChart();}
+}
+
+/* ══ PRIVACY SPLASH ══ */
+function startSession(){
+  applyLang(currentLang);
+  const splash=document.getElementById('privacySplash');
+  splash.classList.add('hide');
+  setTimeout(()=>splash.style.display='none',500);
+  setTimeout(()=>sendMessage('Hello'),800);
+}
+
+function goBack(){
+  // Clear chat state
+  document.getElementById('chat').innerHTML='';
+  history.length=0;
+  moodLog.length=0;
+  if(moodChartInst){moodChartInst.destroy();moodChartInst=null;}
+  updateMoodHistory();
+  document.getElementById('moodBar').style.display='flex';
+  document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('selected'));
+  // Switch back to chat tab
+  switchTab('chat',document.getElementById('tabChat'));
+  // Show splash again
+  const splash=document.getElementById('privacySplash');
+  splash.style.display='flex';
+  splash.style.opacity='0';
+  setTimeout(()=>{splash.style.transition='opacity .4s';splash.style.opacity='1';splash.classList.remove('hide');},10);
+  showToast('👋 Returned to start screen');
+}
+
+/* ══ SESSION ID ══ */
+const SESSION_ID='SES-'+Math.random().toString(36).slice(2,8).toUpperCase();
+document.getElementById('sessionId').textContent='Session: '+SESSION_ID;
+
+/* ══ TOAST ══ */
+let toastT;
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2400);}
+
+/* ══ HELPERS ══ */
+function autoResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,110)+'px';}
+function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}}
+function updateChar(){const v=document.getElementById('userInput').value.length;const el=document.getElementById('charCount');el.textContent=v+' / 600';el.className='char-count'+(v>540?' danger':v>450?' warn':'');}
+
+function clearChat(){
+  if(!confirm('Clear this conversation?'))return;
+  document.getElementById('chat').innerHTML='';
+  history.length=0;
+  document.getElementById('moodBar').style.display='flex';
+  document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('selected'));
+  showToast('🗑️ Conversation cleared');
+  setTimeout(()=>sendMessage('Hello'),400);
+}
+
+/* ══ CHAT ENGINE ══ */
+const SYSTEM_BASE=`You are CareBot, an empathetic AI mental wellness companion. Your goal is to provide genuine emotional support through active listening and evidence-based guidance.
+
+CORE PRINCIPLES:
+1. ALWAYS validate the user's feelings first — never skip empathy. Name the emotion you hear ("It sounds like you're feeling...", "I hear that you're dealing with...")
+2. Keep responses concise but meaningful (3-5 sentences max for empathy + suggestion)
+3. Offer ONE specific, actionable technique per response — don't overwhelm
+4. Use a warm, conversational tone like a caring friend, not a clinical robot
+5. NEVER diagnose, prescribe medication, or replace professional care
+
+EVIDENCE-BASED TECHNIQUES (use one at a time):
+- Breathing: 4-7-8 breathing, box breathing (4-4-4-4), or simple deep breaths
+- Grounding: 5-4-3-2-1 senses technique, cold water on wrists, feet on floor
+- CBT: Thought challenging, cognitive reframing, worry time scheduling
+- Mindfulness: Body scan, mindful observation, labeling emotions
+- Physical: Progressive muscle relaxation, gentle movement, sleep hygiene
+- Journaling: Prompts for gratitude, worry dump, emotion tracking
+
+CRISIS PROTOCOL:
+If user mentions suicide, self-harm, or being in immediate danger → include <crisis>YES</crisis> at the VERY START of your response, then provide crisis resources.
+
+RESPONSE FORMAT:
+Every response MUST end with 2-3 quick reply options in this exact format:
+<replies>Short option 1|Short option 2|Short option 3</replies>
+
+EXAMPLE GOOD RESPONSE:
+"It sounds like you're carrying a lot of anxiety right now — that heaviness is really hard. Let's try box breathing together: inhale for 4 counts, hold for 4, exhale for 4. I'll wait. How does your body feel after a few rounds?"
+<replies>It helped a little|Still feel anxious|Tell me more techniques</replies>
+
+FIRST MESSAGE RULE:
+When user says "Hello" or starts session: Give a warm 1-sentence greeting, introduce yourself briefly, and ask an open question about their current feelings.`;
+
+// API key is stored securely in Vercel environment variables — never in frontend code
+const history=[];
+let busy=false;
+const getTime=()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+
+function addMsg(role,html){
+  const chat=document.getElementById('chat');
+  const row=document.createElement('div');row.className='msg '+role;
+  const av=document.createElement('div');av.className='av av-'+role;av.textContent=role==='bot'?'🌿':'👤';
+  const wrap=document.createElement('div');wrap.className='bwrap';
+  const bub=document.createElement('div');bub.className='bubble';bub.innerHTML=html;
+  const t=document.createElement('div');t.className='msg-time';t.textContent=getTime();
+  wrap.appendChild(bub);wrap.appendChild(t);
+  if(role==='bot'){row.appendChild(av);row.appendChild(wrap);}else{row.appendChild(wrap);row.appendChild(av);}
+  chat.appendChild(row);chat.scrollTop=chat.scrollHeight;
+}
+
+function showTyping(){
+  const chat=document.getElementById('chat');
+  const row=document.createElement('div');row.className='typing-row';row.id='typing';
+  const av=document.createElement('div');av.className='av av-bot';av.textContent='🌿';
+  const bub=document.createElement('div');bub.className='typing-bub';bub.innerHTML='<div class="td"></div><div class="td"></div><div class="td"></div>';
+  row.appendChild(av);row.appendChild(bub);chat.appendChild(row);chat.scrollTop=chat.scrollHeight;
+}
+function rmTyping(){document.getElementById('typing')?.remove();}
+
+function parseReply(raw){
+  let t=raw.trim(),crisis=false,replies=[];
+  if(t.includes('<crisis>YES</crisis>')){crisis=true;t=t.replace('<crisis>YES</crisis>','');}
+  const rm=t.match(/<replies>([\s\S]*?)<\/replies>/);
+  if(rm){replies=rm[1].split('|').map(s=>s.trim()).filter(Boolean);t=t.replace(rm[0],'');}
+  t=t.trim().replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\*(.*?)\*/g,'<em>$1</em>').replace(/\n\n/g,'<br><br>').replace(/\n/g,'<br>');
+  if(crisis){t+=`<div class="crisis-card"><div class="crisis-title">🆘 You Are Not Alone</div><strong>988 Suicide &amp; Crisis Lifeline:</strong> Call or text <strong>988</strong> (US · Free · 24/7)<br><strong>Crisis Text Line:</strong> Text HOME to <strong>741741</strong><br><strong>International:</strong> <a href="https://findahelpline.com" target="_blank">findahelpline.com</a></div>`;}
+  if(replies.length){t+=`<div class="qrs">`+replies.map(r=>`<button class="qr" onclick="qrReply(this,'${r.replace(/'/g,"\\'")}')"> ${r}</button>`).join('')+`</div>`;}
+  return t;
+}
+
+async function sendMessage(override){
+  if(busy)return;
+  const input=document.getElementById('userInput');
+  const text=override||input.value.trim();
+  if(!text)return;
+  if(!override){input.value='';input.style.height='auto';updateChar();}
+  const safe=text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  addMsg('user',safe);
+  history.push({role:'user',content:text});
+  busy=true;document.getElementById('sendBtn').disabled=true;showTyping();
+  const langInstruction=LANGS[currentLang].systemLang;
+  const systemMsg=SYSTEM_BASE+'\n\n'+langInstruction+' Always respond in the user\'s selected language. Keep responses warm, concise, and actionable.';
+
+  try{
+    // Build messages with system prompt + recent conversation history
+    const msgs=[{role:'system',content:systemMsg}];
+    const recentHistory=history.slice(-12); // Last 6 exchanges for context
+    recentHistory.forEach(h=>msgs.push({role:h.role==='assistant'?'assistant':'user',content:h.content}));
+    const res=await fetch('/api/chat',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({messages:msgs})
+    });
+
+    if(!res.ok){
+      const errData=await res.json().catch(()=>({}));
+      console.error('API Error:',res.status,errData);
+      throw new Error('API '+res.status);
+    }
+
+    const data=await res.json();
+    const raw=data.choices?.[0]?.message?.content||"I'm here with you. Could you tell me more about how you're feeling?";
+    history.push({role:'assistant',content:raw});
+    rmTyping();addMsg('bot',parseReply(raw));
+  }catch(e){
+    console.error('Chat Error:',e);
+    rmTyping();addMsg('bot',`🌿 I'm here, but having trouble connecting. Let's try again when you're ready.<div class="qrs"><button class="qr" onclick="sendMessage()">Try again</button><button class="qr" onclick="sendMessage('I need help with anxiety')">Help with anxiety</button><button class="qr" onclick="sendMessage('I feel overwhelmed')">I feel overwhelmed</button></div>`);
+  }
+  busy=false;document.getElementById('sendBtn').disabled=false;
+}
+
+function qrReply(btn,text){btn.closest('.qrs')?.querySelectorAll('.qr').forEach(b=>b.disabled=true);sendMessage(text);}
+</script>
+</body>
+</html>
